@@ -231,7 +231,7 @@
     </div>
 
     <div id="drilldown-container" class="glass-card p-10 mb-12 hidden border-l-8 border-blue-600 shadow-2xl"><div class="flex justify-between items-center mb-8"><h4 class="text-sm font-black text-slate-800 uppercase italic">Detalhamento Diário (Meta Restaurada): <span id="drilldown-label" class="text-blue-600">-</span></h4><div class="flex gap-2"><button class="tool-btn-whatsapp" onclick="takeSnapshot('#drilldown-container')"><i class="fab fa-whatsapp"></i></button><button class="tool-btn" onclick="maximizeChart('chartDrilldown', 'Detalhe Diário')"><i class="fas fa-expand"></i></button><button onclick="document.getElementById('drilldown-container').classList.add('hidden')" class="text-slate-400 font-bold hover:text-red-500 text-xs px-2">FECHAR ×</button></div></div><div class="chart-lock" id="container-chartDrilldown"><canvas id="chartDrilldown"></canvas></div></div>
-    <div id="deep-dive-container" class="glass-card p-10 mb-12 hidden border-l-8 border-emerald-500 shadow-2xl"><div class="flex justify-between items-center mb-8"><h4 class="text-sm font-black text-slate-800 uppercase italic">Produção Equipe (Meta 9.86): <span id="deep-dive-label" class="text-emerald-600">-</span></h4><div class="flex gap-2"><button class="tool-btn-whatsapp" onclick="takeSnapshot('#deep-dive-container')"><i class="fab fa-whatsapp"></i></button><button class="tool-btn" onclick="maximizeChart('chartDeepDive', 'Produção Equipe')"><i class="fas fa-expand"></i></button><button onclick="document.getElementById('deep-dive-container').classList.add('hidden')" class="text-slate-400 font-bold hover:text-red-500 text-xs px-2">FECHAR ×</button></div></div><div class="chart-lock" id="container-chartDeepDive"><canvas id="chartDeepDive"></canvas></div></div>
+    <div id="deep-dive-container" class="glass-card p-10 mb-12 hidden border-l-8 border-emerald-500 shadow-2xl"><div class="flex justify-between items-center mb-8"><h4 class="text-sm font-black text-slate-800 uppercase italic">Produção Equipe (Meta 9.76): <span id="deep-dive-label" class="text-emerald-600">-</span></h4><div class="flex gap-2"><button class="tool-btn-whatsapp" onclick="takeSnapshot('#deep-dive-container')"><i class="fab fa-whatsapp"></i></button><button class="tool-btn" onclick="maximizeChart('chartDeepDive', 'Produção Equipe')"><i class="fas fa-expand"></i></button><button onclick="document.getElementById('deep-dive-container').classList.add('hidden')" class="text-slate-400 font-bold hover:text-red-500 text-xs px-2">FECHAR ×</button></div></div><div class="chart-lock" id="container-chartDeepDive"><canvas id="chartDeepDive"></canvas></div></div>
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12 text-center">
         <div class="glass-card p-8" id="card-imp-rank"><div class="chart-toolbar"><button class="tool-btn-whatsapp" onclick="takeSnapshot('#card-imp-rank')"><i class="fab fa-whatsapp"></i></button><button class="tool-btn" onclick="maximizeChart('chartImprodutivoRank', 'Ociosidade Ind')"><i class="fas fa-expand"></i></button><button class="tool-btn" onclick="exportChartData('chartImprodutivoRank', 'Ociosidade_Ind')"><i class="fas fa-file-excel"></i></button></div><h3 class="text-xs font-black text-rose-400 uppercase mb-6 italic tracking-wider">Ociosidade Individual (Z-A)</h3><div class="chart-scroll-wrapper" style="height: 320px !important;"><div id="impRankWrapper" class="chart-scroll-inner"><div id="container-chartImprodutivoRank" style="height: 100%; width: 100%; position: relative;"><canvas id="chartImprodutivoRank"></canvas></div></div></div></div>
@@ -3497,7 +3497,7 @@
     let currentVisitasMode = 'equipe';
     
     const JORNADA_MIN = 528; 
-    const TEAM_META_BASE = 9.86; 
+    const TEAM_META_BASE = 9.76; 
     const COLORS = { 
         blue: '#2b7fff', emerald: '#00d68f', amber: '#ffb020', rose: '#ff3d6e', slate: '#8fa6c4', palette: ['#2b7fff', '#00c2ff', '#5b6cff', '#00d68f', '#ffb020', '#ff3d6e', '#8b5cff'] 
     }; 
@@ -3995,7 +3995,7 @@
                     if(exactKey) { 
                         const valInCol = safeFloat(mRow.raw[exactKey]); 
                         if (valInCol > 0) { 
-                            const baseCalc = valInCol / 9.86; 
+                            const baseCalc = valInCol / 9.76; 
                             const dailyMeta = baseCalc * (mRow.meta_dia || 0); 
                             supMeta[sName] = (supMeta[sName] || 0) + dailyMeta; 
                         } 
@@ -5182,7 +5182,7 @@ function updateDashboard() {
         const tLabels = Object.keys(teamP).sort((a,b) => teamP[b] - teamP[a]); 
         document.getElementById('teamChartWrapper').style.width = Math.max(1200, tLabels.length * 45) + "px"; 
         const metaInd = weight * TEAM_META_BASE;
-        createChart('chartRank', 'bar', tLabels, [{ label: 'Realizado', data: tLabels.map(l => teamP[l]), backgroundColor: tLabels.map(l => getFarolColor(teamP[l], metaInd)) }, { type: 'line', label: 'Meta (9.86)', data: tLabels.map(l => metaInd), borderColor: '#334155', borderDash: [2,2], order: 0 }], (label) => { showTeamDays(label); });
+        createChart('chartRank', 'bar', tLabels, [{ label: 'Realizado', data: tLabels.map(l => teamP[l]), backgroundColor: tLabels.map(l => getFarolColor(teamP[l], metaInd)) }, { type: 'line', label: 'Meta (9.76)', data: tLabels.map(l => metaInd), borderColor: '#334155', borderDash: [2,2], order: 0 }], (label) => { showTeamDays(label); });
         
         const buildIdleData = (statsObj) => { 
             const keys = Object.keys(statsObj).sort(); 
@@ -5245,7 +5245,7 @@ function updateDashboard() {
                     cur.setDate(cur.getDate()+1); 
                 }
             }
-            let baseMetaDiaria = maxMetaDiaPontos > 0 ? maxMetaDiaPontos : 9.86;
+            let baseMetaDiaria = maxMetaDiaPontos > 0 ? maxMetaDiaPontos : 9.76;
             const target = regDiasUteis * baseMetaDiaria;
 
             tbody += `<tr class="bg-blue-100 font-black"><td class="p-1 border text-sm" colspan="${sortedDays.length + 5}">${rg}</td></tr>`;
@@ -5320,7 +5320,7 @@ function updateDashboard() {
                 if(type === 'sp') return getMetaSum(d, d, [], 'supervisor', label); 
             } 
             const teamsInDay = new Set(filtered.filter(r => r.df_iso === d).map(r => r.eq)).size; 
-            return teamsInDay * 9.86 * getWeight(new Date(d+"T00:00:00")); 
+            return teamsInDay * 9.76 * getWeight(new Date(d+"T00:00:00")); 
         }); 
         createChart('chartDrilldown', 'bar', visualDays, [ 
             { label: 'Real', data: dailyReal, backgroundColor: dailyReal.map((v, i) => getFarolColor(v, dailyMeta[i])), order: 1 }, 
@@ -5342,8 +5342,8 @@ function updateDashboard() {
         document.getElementById('deep-dive-label').innerText = `${d.split('-').reverse().join('/')} - ${value}`; 
         document.getElementById('deep-dive-container').classList.remove('hidden'); 
         createChart('chartDeepDive', 'bar', sTeams, [ 
-            { label: 'Produção', data: sTeams.map(t => tMap[t]), backgroundColor: sTeams.map(t => getFarolColor(tMap[t], 9.86 * w)) }, 
-            { type: 'line', label: 'Meta 9.86', data: sTeams.map(() => 9.86 * w), borderColor: '#334155', borderDash: [5,5], order: 0 } 
+            { label: 'Produção', data: sTeams.map(t => tMap[t]), backgroundColor: sTeams.map(t => getFarolColor(tMap[t], 9.76 * w)) }, 
+            { type: 'line', label: 'Meta 9.76', data: sTeams.map(() => 9.76 * w), borderColor: '#334155', borderDash: [5,5], order: 0 } 
         ], null); 
         document.getElementById('deep-dive-container').scrollIntoView({ behavior: 'smooth' }); 
     }
@@ -5412,11 +5412,11 @@ function updateDashboard() {
         const sortedDays = Object.keys(days).sort(); 
         const visualLabels = sortedDays.map(d => d.split('-').reverse().slice(0,2).join('/')); 
         const dataValues = sortedDays.map(d => days[d]); 
-        const metaValues = sortedDays.map(() => 9.86); 
+        const metaValues = sortedDays.map(() => 9.76); 
         selectedPlate = subData.length > 0 ? subData[0].pl : null; 
         createChart('chartTeamDays', 'bar', visualLabels, [ 
-            { label: 'Pontos', data: dataValues, backgroundColor: dataValues.map(v => getFarolColor(v, 9.86)), order: 1 }, 
-            { type: 'line', label: 'Meta (9.86)', data: metaValues, borderColor: '#334155', borderWidth: 2, borderDash: [5,5], order: 0 } 
+            { label: 'Pontos', data: dataValues, backgroundColor: dataValues.map(v => getFarolColor(v, 9.76)), order: 1 }, 
+            { type: 'line', label: 'Meta (9.76)', data: metaValues, borderColor: '#334155', borderWidth: 2, borderDash: [5,5], order: 0 } 
         ], (dayLabel, index) => { 
             const isoDate = sortedDays[index]; 
             selectedDateISO = isoDate; 
@@ -5890,7 +5890,7 @@ L.tileLayer('http://mt0.google.com/vt/lyrs=m&hl=pt-BR&x={x}&y={y}&z={z}', {
                 <div class="grid grid-cols-3 gap-2 mb-3 text-center text-[9px] uppercase font-bold">
                     <div class="bg-slate-800 p-2 rounded border border-slate-600">Micro-Paradas<br><b class="text-yellow-400 text-sm">${microStops}</b></div>
                     <div class="bg-slate-800 p-2 rounded border border-slate-600">Efetividade Turno<br><b class="${prodSLA < 50 ? 'text-rose-400' : 'text-emerald-400'} text-sm">${prodSLA}%</b></div>
-                    <div class="bg-slate-800 p-2 rounded border border-slate-600">Custo Desperdício<br><b class="text-rose-400 text-sm">R$ ${(totalLossPoints * 9.86).toFixed(2)}</b></div>
+                    <div class="bg-slate-800 p-2 rounded border border-slate-600">Custo Desperdício<br><b class="text-rose-400 text-sm">R$ ${(totalLossPoints * 9.76).toFixed(2)}</b></div>
                 </div>
                 <div class="ia-card border-l-4 border-blue-500">
                     <h4><i class="fas fa-route"></i> Início da Jornada</h4>
@@ -6076,7 +6076,7 @@ L.tileLayer('http://mt0.google.com/vt/lyrs=m&hl=pt-BR&x={x}&y={y}&z={z}', {
                 riskScore += Math.min(20, (routingErrors.length * 5)); 
                 riskScore += Math.min(10, (timeDeviations.length * 3)); 
                 riskScore += Math.min(10, (inefectiveRows.length * 5)); 
-                if (totalPts < 9.86) riskScore += Math.min(10, ((9.86 - totalPts)/9.86)*10);
+                if (totalPts < 9.76) riskScore += Math.min(10, ((9.76 - totalPts)/9.76)*10);
                 
                 teamStats.push({
                     tName, cleanEq, region, supervisor, plate, domProcess,
@@ -6155,7 +6155,7 @@ L.tileLayer('http://mt0.google.com/vt/lyrs=m&hl=pt-BR&x={x}&y={y}&z={z}', {
                 </div>`;
             }
 
-            let rootCause = `A baixa produtividade (${item.totalPts.toFixed(2)} pts vs meta 9.86) foi impulsionada por <b>${minToHHMM(item.idleMin)} de ociosidade</b> no turno `;
+            let rootCause = `A baixa produtividade (${item.totalPts.toFixed(2)} pts vs meta 9.76) foi impulsionada por <b>${minToHHMM(item.idleMin)} de ociosidade</b> no turno `;
             if (item.totalPercaMin > 30) rootCause += `e <b>${Math.round(item.totalPercaMin)} min perdidos</b> em desvios de intervalo/saída. `;
             if (item.routingErrors.length > 0) rootCause += `A execução de ordens fora do raio da massa obrigou a equipe a gastar tempo precioso em trânsito ao invés de produzir.`;
 
@@ -6183,8 +6183,8 @@ L.tileLayer('http://mt0.google.com/vt/lyrs=m&hl=pt-BR&x={x}&y={y}&z={z}', {
                 <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
                     <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-center">
                         <span class="text-[10px] font-black text-slate-400 uppercase block mb-1">Produção vs Meta</span>
-                        <span class="text-2xl font-black ${item.totalPts < 9.86 ? 'text-rose-600' : 'text-emerald-600'}">${item.totalPts.toFixed(2)} pts</span>
-                        <span class="text-[9px] text-slate-500 font-bold block mt-1">Meta Turno: 9.86 pts</span>
+                        <span class="text-2xl font-black ${item.totalPts < 9.76 ? 'text-rose-600' : 'text-emerald-600'}">${item.totalPts.toFixed(2)} pts</span>
+                        <span class="text-[9px] text-slate-500 font-bold block mt-1">Meta Turno: 9.76 pts</span>
                     </div>
                     <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-center">
                         <span class="text-[10px] font-black text-slate-400 uppercase block mb-1">Ociosidade de Turno</span>
