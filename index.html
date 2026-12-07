@@ -5182,7 +5182,28 @@ function updateDashboard() {
         const tLabels = Object.keys(teamP).sort((a,b) => teamP[b] - teamP[a]); 
         document.getElementById('teamChartWrapper').style.width = Math.max(1200, tLabels.length * 45) + "px"; 
         const metaInd = weight * TEAM_META_BASE;
-        createChart('chartRank', 'bar', tLabels, [{ label: 'Realizado', data: tLabels.map(l => teamP[l]), backgroundColor: tLabels.map(l => getFarolColor(teamP[l], metaInd)) }, { type: 'line', label: 'Meta (9.76)', data: tLabels.map(l => metaInd), borderColor: '#334155', borderDash: [2,2], order: 0 }], (label) => { showTeamDays(label); });
+        // META ACUMULADA POR REGIÃO (aba Metas): Σ (Dias Úteis x Meta Dia Pontos) das linhas da região dentro do intervalo do ciclo (filtro de datas).
+        // Cada equipe recebe a meta acumulada da sua região (região com mais registros da equipe). Sem dados na aba Metas, mantém a meta anterior (peso x 9.76).
+        const _normRg = v => String(v == null ? '' : v).trim().toUpperCase();
+        const _metaAcumRegCache = {};
+        const getMetaAcumuladaRegiao = (rg) => {
+            const k = _normRg(rg);
+            if (k in _metaAcumRegCache) return _metaAcumRegCache[k];
+            let acc = 0;
+            if (metaArray.length > 0) {
+                metaArray.filter(m => m.isoDate >= fS_iso && m.isoDate <= fE_iso && _normRg(m.region) === k)
+                         .forEach(m => { acc += (m.dias_uteis || 0) * (m.meta_dia_pontos || 0); });
+            }
+            return (_metaAcumRegCache[k] = acc > 0 ? acc : metaInd);
+        };
+        const _teamRegCount = {};
+        data.forEach(r => { const c = (_teamRegCount[r.eq] = _teamRegCount[r.eq] || {}); c[r.rg] = (c[r.rg] || 0) + 1; });
+        const metaPorEquipe = tLabels.map(l => {
+            const c = _teamRegCount[l] || {};
+            const rg = Object.keys(c).sort((a, b) => c[b] - c[a])[0];
+            return getMetaAcumuladaRegiao(rg);
+        });
+        createChart('chartRank', 'bar', tLabels, [{ label: 'Realizado', data: tLabels.map(l => teamP[l]), backgroundColor: tLabels.map((l, i) => getFarolColor(teamP[l], metaPorEquipe[i])) }, { type: 'line', label: 'Meta Acumulada do Período (por Região)', data: metaPorEquipe, borderColor: '#334155', borderWidth: 2, borderDash: [5, 5], order: 0 }], (label) => { showTeamDays(label); });
         
         const buildIdleData = (statsObj) => { 
             const keys = Object.keys(statsObj).sort(); 
