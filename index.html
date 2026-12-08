@@ -4157,7 +4157,7 @@
         document.getElementById('finTeamWrapper').style.width = Math.max(800, teamKeys.length * 40) + "px"; 
         if(chartInstances['chartFinTeam']) chartInstances['chartFinTeam'].destroy(); 
         const ctx5 = document.getElementById('chartFinTeam').getContext('2d');
-        const teamMetaMonthly = 48214.76; 
+        const teamMetaMonthly = 53260.20; 
         const teamMetaPeriod = maxTotalWeightMonth > 0 ? teamMetaMonthly * (maxCurrentWeightPeriod / maxTotalWeightMonth) : 0;
         chartInstances['chartFinTeam'] = new Chart(ctx5, { 
             type: 'bar', 
