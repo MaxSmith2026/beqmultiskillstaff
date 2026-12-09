@@ -4199,7 +4199,33 @@
         const topServices = Object.keys(servFin).sort((a,b) => servFin[b] - servFin[a]).slice(0, 8); 
         
         const dailyTotals = days.map(d => data.filter(r => r.df_iso === d).reduce((a, b) => a + (b.vs || 0), 0));
-        const avgDailyRev = days.length > 0 ? dailyTotals.reduce((a,b) => a+b, 0) / days.length : 0;
+        // MÉDIA DIÁRIA DO CICLO e META DIA ACUMULADA: por região, usando os DIAS ÚTEIS da aba Metas (coluna Dias úteis); depois soma das regiões dentro dos filtros.
+        //  - Média  = faturado da região no intervalo do filtro ÷ dias úteis da região no intervalo do filtro
+        //  - Meta   = (equipes da região x meta fixa por equipe) ÷ dias úteis da região no ciclo (mês do filtro)
+        const _rgKey = v => String(v == null ? '' : v).trim().toUpperCase();
+        const _isoD = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const _diasUteisRg = (rgKey, ini, fim) => {
+            let s = 0;
+            if (metaArray.length > 0) metaArray.forEach(m => { if (_rgKey(m.region) === rgKey && m.isoDate >= ini && m.isoDate <= fim) s += (m.dias_uteis || 0); });
+            if (s > 0) return s;
+            let w = 0; const c = new Date(ini + "T00:00:00"), e = new Date(fim + "T00:00:00");
+            while (c <= e) { w += getWeight(c); c.setDate(c.getDate() + 1); }
+            return w;
+        };
+        const _regsFin = {}, _teamRg = {};
+        data.forEach(r => {
+            const k = _rgKey(r.rg);
+            (_regsFin[k] = _regsFin[k] || { fat: 0, teams: new Set() }).fat += (r.vs || 0);
+            const t = (_teamRg[r.eq] = _teamRg[r.eq] || {}); t[k] = (t[k] || 0) + 1;
+        });
+        Object.keys(_teamRg).forEach(eq => { const c = _teamRg[eq]; _regsFin[Object.keys(c).sort((a, b) => c[b] - c[a])[0]].teams.add(eq); });
+        const _cicloIni = _isoD(new Date(targetYear, targetMonth, 1)), _cicloFim = _isoD(new Date(targetYear, targetMonth + 1, 0));
+        let avgDailyRev = 0, metaDiaAcum = 0;
+        Object.keys(_regsFin).forEach(k => {
+            const dPer = _diasUteisRg(k, fS, fE), dCic = _diasUteisRg(k, _cicloIni, _cicloFim);
+            if (dPer > 0) avgDailyRev += _regsFin[k].fat / dPer;
+            if (dCic > 0) metaDiaAcum += (_regsFin[k].teams.size * teamMetaMonthly) / dCic;
+        });
         
         const datasetsDailyProcess = topServices.map((sv, i) => {
             return {
@@ -4220,6 +4246,16 @@
             borderColor: COLORS.amber,
             borderWidth: 2,
             borderDash: [5, 5],
+            pointRadius: 0,
+            order: 1
+        });
+        if (metaDiaAcum > 0) datasetsDailyProcess.push({
+            type: 'line',
+            label: 'Meta Dia Acumulada (R$)',
+            data: days.map(() => metaDiaAcum),
+            borderColor: '#ff2e63',
+            borderWidth: 2,
+            borderDash: [8, 4],
             pointRadius: 0,
             order: 1
         });
