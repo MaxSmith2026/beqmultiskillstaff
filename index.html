@@ -158,9 +158,94 @@
         html body .tool-btn:hover, html body .dropdown-button:hover { border-color:#2b9dff; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(66,102,149,.45); }
         .zuq-audit-frame { width: 100%; height: calc(100vh - 150px); min-height: 720px; border: 0; border-radius: 16px; background: transparent; display: block; }
+        /* ===== CONTROLE DE ACESSO ===== */
+        html.bq-locked, html.bq-locked body { overflow: hidden !important; }
+        html.bq-locked body > *:not(#bq-login-gate) { visibility: hidden !important; }
+        #bq-login-gate { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; padding: 20px; font-family: 'Plus Jakarta Sans','Inter',system-ui,sans-serif; background: linear-gradient(165deg,#143a86 0%,#0b2257 38%,#08173d 70%,#050e29 100%); }
+        .bq-gate-card { width: 100%; max-width: 400px; background: rgba(255,255,255,.97); border-radius: 24px; padding: 32px 28px; box-shadow: 0 30px 70px rgba(0,0,0,.55), 0 0 0 1px rgba(95,176,255,.35); border-top: 8px solid #2b7fff; }
+        .bq-gate-badge { display: inline-block; font-size: 10px; font-weight: 800; letter-spacing: .12em; color: #2b6fe0; background: #e3edf9; border: 1px solid #bcd0ea; border-radius: 999px; padding: 4px 12px; }
+        .bq-gate-card h1 { margin: 12px 0 4px; font-size: 24px; font-weight: 800; color: #142a4a; }
+        .bq-gate-sub { margin: 0 0 18px; font-size: 12px; font-weight: 600; color: #5b7699; }
+        .bq-gate-card label { display: block; margin: 12px 0 5px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: #27446e; }
+        .bq-gate-card input { width: 100%; box-sizing: border-box; padding: 12px 14px; border: 2px solid #cfdef2; border-radius: 12px; font-size: 15px; font-weight: 600; color: #142a4a; background: #f2f7fd; outline: none; font-family: inherit; }
+        .bq-gate-card input:focus { border-color: #2b7fff; background: #fff; box-shadow: 0 0 0 3px rgba(43,127,255,.2); }
+        #bq-gate-msg { min-height: 18px; margin-top: 12px; font-size: 12px; font-weight: 700; color: #e11d48; }
+        #bq-gate-btn { width: 100%; margin-top: 8px; padding: 13px; border: 0; border-radius: 12px; cursor: pointer; font-size: 14px; font-weight: 800; letter-spacing: .08em; color: #fff; font-family: inherit; background: linear-gradient(135deg,#375986,#2b7fff); box-shadow: 0 10px 24px rgba(43,127,255,.4); }
+        #bq-gate-btn:hover { filter: brightness(1.1); }
     </style>
 </head>
 <body class="p-4 md:p-8" onclick="closeAllDropdowns()">
+    <!-- ===== CONTROLE DE ACESSO (matrícula + senha) ===== -->
+    <div id="bq-login-gate" role="dialog" aria-modal="true" aria-labelledby="bq-gate-title">
+        <div class="bq-gate-card">
+            <div class="bq-gate-badge">ACESSO RESTRITO</div>
+            <h1 id="bq-gate-title">Performance Hub Pro</h1>
+            <p class="bq-gate-sub">Informe sua matrícula e senha para acessar o dashboard.</p>
+            <label for="bq-mat">Matrícula</label>
+            <input id="bq-mat" type="text" inputmode="numeric" autocomplete="username" autocapitalize="off" spellcheck="false">
+            <label for="bq-pwd">Senha</label>
+            <input id="bq-pwd" type="password" autocomplete="current-password" spellcheck="false">
+            <div id="bq-gate-msg" aria-live="polite"></div>
+            <button id="bq-gate-btn" type="button">ENTRAR</button>
+        </div>
+    </div>
+    <script>
+    (function () {
+        var ACESSOS = [["8e85eac7f2d7d3f10fceab7b1907a22052c30443b1947f2cb76980d94f83dd1c", "63f9ded00a3adac50b14b08093dcbeca968dd376f2edcf5d15fa7d69942570d1"], ["5e93af4678dd3cbd93d2b927cfec445be1df0e132c8713d977c2d42ec5c900ae", "af2dc736eb69007aba0a7e0ee5170aaaa3d06294d79470dd4c6f47870cd4a176"], ["a97d303bd581ec137411af5f7ab6dbaaeb8bdc5c8013ad694848e905848f5651", "319e4fc09dda94aa06b09c1c00fca981f7012a31a6f58f2d62ea0aa98c5aa041"], ["b0c70b6d4b1acc97acbdbab375fc2430785529c63ed70be498e1132a026c8f06", "2692e153d6263d4c9bd0bc1cc0ead1b20ad28a384ca6def89d0e5500eca93614"], ["31a0b5b9acce915799dd94cf36b1cbe9530073516e7a8939f9b013622b3a5b8e", "582e14b171c6833deb12806c224c725d8fca2ed7c8ef0106294a8b909828485f"], ["7f035ea46c4574407b00d89300b2c688a94698d36db049299ed08adfe38e3b24", "199d498a334ac98f45624ddb6159efb27816185a75b781569462afd84be48b7d"], ["34d6206eb7697d702acb609da207fd9c34560b7e639d2f44440f5ea2c16f8043", "4be26ec114b72a7a25355c93689e77c4d23f694b4202dfa1d881155ba5b5d51f"], ["e449be9cf10c6d4b9e4697e3d0ed1311256144e687a3c75036cbfda3a3cc14c6", "d9c87421fcbed7a186682704b07670ab6ef9794a9a8993ffb765ccd4f124097c"], ["85249e353e1c048c6f01ab1993c794e01370fc5acdb4f0c12e2e8b9574b3ad02", "3dddcfe9164e2a21bd0f263b11505927d039d5aa2c375718e6bd2c6c8937bdaa"], ["124073eb3b24cb61e2ab198f8311d6a6e34c0988429e5e07d47f0d6614a07767", "a5cffc2518d534c03b8e73b31ae0fd6afddf1fefd691a528c52de4ff4c33f04d"], ["d18e361313339cb133d00562def074d37b2ee77d929a2285fe9a9a20a9da9887", "13cc1466b815bb91b8fe20cc1552ae4ddfa7abe8b1abd412c3c706360f249b63"], ["9702eee84126a845441fe79b1efafb10ef9c8fdb035154b8446e3e5982a96cbd", "5b8f1c2b84df6edb8278ede21801a89e94a6b4e7880138fa6edf5910697efc53"], ["627299e78a7af6d1783e1b1ceb7f8d2e3bdc6a5f13256f25ad110f1e6a076c73", "df0bdc4055bdd17522b9dfb129d31119dda55352d7de9a734710e5e3961560a4"], ["3f3e4e32cf9b6caa4c100ba1ba7dbfc038fb7cbaf0906b18cd24636851eb7d4a", "1fbe337de64779b67c5d210a5a125e6dfe16042ee86c979c5f1b6e034797e076"], ["4f0e5768acf3c8c4ba08e9565afcc98c718a386ad5764095976534c233b88cc2", "61b725675c343cf0c98da16f78bd39ff2244720194c06f0c00f5f9c0c77aba7d"], ["864e29db3eadfdc9309eef37708725bb5a0605c0bf506671861ef7ea5428ecfe", "b7df5e235635c5e611f9a27eb5b4be0b579b6ef326cbbc1a18211023843928ac"], ["d457449ba08233588ac62f5a825ea5b6da44071b9f8a56b33373ad039813be3d", "e66bd0a6451a209eef06faa5b2dab5c8ab06517a2d60fc20d9ace427d3d4b5da"], ["dc2ff77d617d472d0b5a8c6d36c049fc2332f03711696a1446fbbcd2a83aab95", "62ea385426f3abd84aab6bb499255512bc03fbc0da54663e8aa1507a477b5e61"], ["09b3bdd268b64fb525010337a58b4bcbb3fb9dcf13513f4d1bfea09d413f1b11", "216f6a41209aa6cb8ade707b0e9e4c635302dfffdad0195b263a1b53d2b4b078"]];   // [hash(matrícula), hash(matrícula+senha)] — lista liberada (Acesso_Dash.xlsx)
+        var SALT = 'BQ-HUB-2026', SKEY = 'bq_hub_auth';
+        // SHA-256 em JS puro (funciona também fora de HTTPS)
+        function sha256(str) {
+            var utf = unescape(encodeURIComponent(str)), w = [], i, j, l = utf.length;
+            var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+            var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+            for (i = 0; i < l; i++) w[i >> 2] |= utf.charCodeAt(i) << (24 - (i % 4) * 8);
+            w[l >> 2] |= 0x80 << (24 - (l % 4) * 8);
+            w[(((l + 8) >> 6) << 4) + 15] = l * 8;
+            var rotr = function (x, n) { return (x >>> n) | (x << (32 - n)); };
+            for (j = 0; j < w.length; j += 16) {
+                var s = new Array(64), a = H.slice(0), t1, t2;
+                for (i = 0; i < 64; i++) {
+                    if (i < 16) s[i] = w[j + i] | 0;
+                    else s[i] = (s[i - 16] + (rotr(s[i - 15], 7) ^ rotr(s[i - 15], 18) ^ (s[i - 15] >>> 3)) + s[i - 7] + (rotr(s[i - 2], 17) ^ rotr(s[i - 2], 19) ^ (s[i - 2] >>> 10))) | 0;
+                    t1 = (a[7] + (rotr(a[4], 6) ^ rotr(a[4], 11) ^ rotr(a[4], 25)) + ((a[4] & a[5]) ^ (~a[4] & a[6])) + K[i] + s[i]) | 0;
+                    t2 = ((rotr(a[0], 2) ^ rotr(a[0], 13) ^ rotr(a[0], 22)) + ((a[0] & a[1]) ^ (a[0] & a[2]) ^ (a[1] & a[2]))) | 0;
+                    a = [(t1 + t2) | 0, a[0], a[1], a[2], (a[3] + t1) | 0, a[4], a[5], a[6]];
+                }
+                for (i = 0; i < 8; i++) H[i] = (H[i] + a[i]) | 0;
+            }
+            return H.map(function (x) { return ('00000000' + (x >>> 0).toString(16)).slice(-8); }).join('');
+        }
+        function idHash(m) { return sha256(SALT + '|m|' + m); }
+        function pwHash(m, p) { return sha256(SALT + '|p|' + m + '|' + p); }
+        function validar(mat, pwd) {
+            mat = String(mat || '').trim().toUpperCase();
+            if (!mat || !pwd) return null;
+            var id = idHash(mat), pw = pwHash(mat, pwd);
+            for (var i = 0; i < ACESSOS.length; i++) if (ACESSOS[i][0] === id && ACESSOS[i][1] === pw) return id;
+            return null;
+        }
+        var gate = document.getElementById('bq-login-gate'), html = document.documentElement;
+        function liberar() { html.classList.remove('bq-locked'); if (gate && gate.parentNode) gate.parentNode.removeChild(gate); try { window.dispatchEvent(new Event('resize')); } catch (e) {} }
+        try { var s0 = sessionStorage.getItem(SKEY); if (s0) for (var k = 0; k < ACESSOS.length; k++) if (ACESSOS[k][0] === s0) { gate.parentNode.removeChild(gate); return; } } catch (e) {}
+        html.classList.add('bq-locked');
+        var mat = document.getElementById('bq-mat'), pwd = document.getElementById('bq-pwd'), msg = document.getElementById('bq-gate-msg'), btn = document.getElementById('bq-gate-btn');
+        var falhas = 0, bloqueadoAte = 0;
+        gate.addEventListener('click', function (e) { e.stopPropagation(); });
+        function tentar() {
+            var agora = Date.now();
+            if (agora < bloqueadoAte) { msg.textContent = 'Muitas tentativas. Aguarde ' + Math.ceil((bloqueadoAte - agora) / 1000) + 's.'; return; }
+            var id = validar(mat.value, pwd.value);
+            if (id) { try { sessionStorage.setItem(SKEY, id); } catch (e) {} liberar(); return; }
+            falhas++; pwd.value = '';
+            if (falhas >= 5) { bloqueadoAte = Date.now() + 30000; falhas = 0; msg.textContent = 'Muitas tentativas. Aguarde 30s.'; }
+            else msg.textContent = 'Matrícula ou senha inválida. Acesso não liberado.';
+            pwd.focus();
+        }
+        btn.addEventListener('click', tentar);
+        [mat, pwd].forEach(function (el) { el.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); tentar(); } }); });
+        setTimeout(function () { mat.focus(); }, 50);
+    })();
+    </script>
     <div id="global-error-box"></div>
     <div id="loading" class="fixed inset-0 bg-slate-900/98 flex flex-col items-center justify-center z-[10000] hidden">
         <div class="progress-wrapper">
@@ -3666,7 +3751,7 @@
     }
     
     function checkVault(input) { 
-        if(input.value === 'Keller2026@') { 
+        if(input.value === 'Keller2015') { 
             document.getElementById('vault-lock').style.display = 'none'; 
             document.getElementById('vault-content').style.display = 'block'; 
             renderFinancialCharts(lastFilteredData); 
